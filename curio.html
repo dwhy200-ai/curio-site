@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Curio — Understand Everything, One Curiosity at a Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --radius: 14px;
+    --accent-dark:#1FD6BC;
+    --accent-light:#0D9488;
+    --font-display:'Fraunces', serif;
+    --font-body:'Manrope', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  html[data-theme="dark"]{
+    --bg:#0C0F14; --surface:#141821; --surface-2:#1B212C; --raised:#1F2530;
+    --text:#EDEEF2; --text-dim:#9BA3B0; --text-faint:#6B7280;
+    --border: rgba(237,238,242,0.09); --border-strong: rgba(237,238,242,0.16);
+    --accent: var(--accent-dark);
+    --shadow: 0 20px 45px rgba(0,0,0,0.45);
+  }
+  html[data-theme="light"]{
+    --bg:#F6F4EE; --surface:#FFFFFF; --surface-2:#EFEBE0; --raised:#FFFFFF;
+    --text:#15171C; --text-dim:#585C66; --text-faint:#8A8D95;
+    --border: rgba(21,23,28,0.09); --border-strong: rgba(21,23,28,0.16);
+    --accent: var(--accent-light);
+    --shadow: 0 16px 34px rgba(21,23,28,0.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    transition:background .25s ease, color .25s ease;
+  }
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px;}
+
+  /* ---------------- Top bar ---------------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    display:flex; align-items:center; gap:16px;
+    padding:14px 20px;
+  }
+  .brand{display:flex; align-items:center; gap:8px; font-family:var(--font-display); font-weight:600; font-size:22px; flex:0 0 auto;}
+  .brand .dot{width:8px; height:8px; border-radius:50%; background:var(--accent); display:inline-block; box-shadow:0 0 12px var(--accent);}
+  .nav-links{display:none; gap:22px; font-size:14.5px; color:var(--text-dim); margin-left:6px;}
+  .nav-links a{padding:6px 2px; border-bottom:2px solid transparent;}
+  .nav-links a.active, .nav-links a:hover{color:var(--text); border-color:var(--accent);}
+  .search-wrap{flex:1; display:flex; justify-content:center; min-width:0;}
+  .search-box{
+    width:100%; max-width:380px; display:flex; align-items:center; gap:8px;
+    background:var(--surface-2); border:1px solid var(--border); border-radius:999px;
+    padding:9px 16px; color:var(--text-dim);
+  }
+  .search-box input{
+    border:none; background:transparent; outline:none; color:var(--text);
+    font-family:var(--font-body); font-size:14px; width:100%;
+  }
+  .icon-btn{
+    width:38px; height:38px; border-radius:50%; border:1px solid var(--border);
+    background:var(--surface-2); color:var(--text); display:flex; align-items:center; justify-content:center;
+    font-size:16px; flex:0 0 auto; position:relative;
+  }
+  .icon-btn:hover{border-color:var(--border-strong);}
+  .bookmark-count{
+    position:absolute; top:-4px; right:-4px; background:var(--accent); color:#08110F;
+    font-family:var(--font-mono); font-size:10px; font-weight:700; border-radius:999px;
+    min-width:16px; height:16px; display:flex; align-items:center; justify-content:center; padding:0 3px;
+  }
+  .cta-btn{
+    background:var(--accent); color:#08110F; font-weight:700; font-size:13.5px;
+    padding:9px 16px; border-radius:999px; border:none; white-space:nowrap;
+  }
+  @media(min-width:860px){ .nav-links{display:flex;} }
+
+  /* ---------------- Spectrum bar ---------------- */
+  .spectrum{
+    display:flex; gap:8px; overflow-x:auto; padding:14px 20px; scrollbar-width:none;
+    border-bottom:1px solid var(--border);
+  }
+  .spectrum::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto; font-family:var(--font-mono); font-size:12.5px; font-weight:500;
+    padding:7px 13px; border-radius:999px; border:1px solid var(--border);
+    color:var(--text-dim); background:var(--surface); display:flex; align-items:center; gap:6px;
+  }
+  .chip .sw{width:8px; height:8px; border-radius:50%;}
+  .chip.active{color:var(--text); border-color:var(--border-strong); background:var(--surface-2);}
+
+  /* ---------------- Hero ---------------- */
+  .hero{padding:34px 0 8px;}
+  .hero-card{
+    display:grid; grid-template-columns:1fr; gap:0; border-radius:20px; overflow:hidden;
+    border:1px solid var(--border); box-shadow:var(--shadow); background:var(--surface);
+  }
+  @media(min-width:760px){ .hero-card{grid-template-columns:1.05fr .95fr;} }
+  .hero-cover{
+    min-height:220px; position:relative; display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .hero-cover .mark{font-size:96px; opacity:.22; filter:blur(.2px);}
+  .hero-copy{padding:30px 30px 32px; display:flex; flex-direction:column; justify-content:center;}
+  .eyebrow{
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--accent); margin-bottom:12px; display:flex; align-items:center; gap:8px;
+  }
+  .hero-title{
+    font-family:var(--font-display); font-weight:600; font-size:clamp(24px,4vw,34px); line-height:1.14; margin:0 0 12px;
+  }
+  .hero-excerpt{color:var(--text-dim); font-size:15px; line-height:1.6; margin:0 0 18px;}
+  .meta-row{display:flex; align-items:center; gap:14px; font-family:var(--font-mono); font-size:12px; color:var(--text-faint); margin-bottom:18px;}
+  .read-btn{
+    align-self:flex-start; background:var(--text); color:var(--bg); font-weight:700; font-size:13.5px;
+    padding:11px 20px; border-radius:10px; border:none;
+  }
+  html[data-theme="light"] .read-btn{background:#15171C; color:#fff;}
+
+  /* ---------------- Trending rail ---------------- */
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between; padding:36px 0 14px;
+  }
+  .section-title{font-family:var(--font-display); font-size:20px; font-weight:600;}
+  .section-sub{font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint);}
+  .rail{display:flex; gap:14px; overflow-x:auto; padding-bottom:10px; scrollbar-width:none;}
+  .rail::-webkit-scrollbar{display:none;}
+  .trend-card{
+    flex:0 0 240px; background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:16px; cursor:pointer; transition:border-color .15s ease, transform .15s ease;
+  }
+  .trend-card:hover{border-color:var(--border-strong); transform:translateY(-2px);}
+  .trend-num{font-family:var(--font-mono); font-size:20px; font-weight:700; color:var(--accent); opacity:.55;}
+  .trend-title{font-family:var(--font-display); font-size:15.5px; font-weight:600; margin:8px 0 6px; line-height:1.32;}
+  .trend-meta{font-family:var(--font-mono); font-size:11px; color:var(--text-faint);}
+
+  /* ---------------- Feed grid ---------------- */
+  .feed-grid{display:grid; grid-template-columns:1fr; gap:18px; padding-bottom:14px;}
+  @media(min-width:640px){ .feed-grid{grid-template-columns:1fr 1fr;} }
+  @media(min-width:980px){ .feed-grid{grid-template-columns:1fr 1fr 1fr;} }
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden;
+    display:flex; flex-direction:column; cursor:pointer; transition:border-color .15s ease, transform .15s ease;
+  }
+  .card:hover{border-color:var(--border-strong); transform:translateY(-3px);}
+  .cover{height:132px; position:relative; display:flex; align-items:center; justify-content:center;}
+  .cover .mark{font-size:52px; opacity:.28;}
+  .card-body{padding:16px 16px 18px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .card-cat{font-family:var(--font-mono); font-size:11px; letter-spacing:1px; text-transform:uppercase; display:flex; align-items:center; gap:6px;}
+  .card-cat .sw{width:7px; height:7px; border-radius:50%;}
+  .card-title{font-family:var(--font-display); font-size:17.5px; font-weight:600; line-height:1.3;}
+  .card-excerpt{font-size:13.5px; color:var(--text-dim); line-height:1.55; flex:1;}
+  .card-foot{display:flex; align-items:center; justify-content:space-between; margin-top:4px;}
+  .tags-mini{display:flex; gap:6px; flex-wrap:wrap;}
+  .tag-mini{font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); background:var(--surface-2); padding:3px 8px; border-radius:999px;}
+  .bm-btn{
+    width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center; font-size:14px; color:var(--text-dim);
+  }
+  .bm-btn.saved{color:var(--accent); border-color:var(--accent);}
+
+  /* ad + premium blocks inline in feed */
+  .promo-card{
+    grid-column:1/-1; border:1px dashed var(--border-strong); border-radius:16px; padding:20px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    background:var(--surface-2);
+  }
+  .promo-card .p-label{font-family:var(--font-mono); font-size:11px; letter-spacing:1.5px; color:var(--text-faint); text-transform:uppercase;}
+  .promo-card .p-title{font-family:var(--font-display); font-size:16px; font-weight:600; margin-top:4px;}
+  .ad-box{
+    flex:0 0 auto; width:220px; height:70px; border:1px dashed var(--border-strong); border-radius:8px;
+    display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:11px; color:var(--text-faint);
+  }
+
+  /* ---------------- Article reader ---------------- */
+  .reader{max-width:720px; margin:0 auto; padding:26px 20px 60px;}
+  .back-btn{
+    display:inline-flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:13px;
+    color:var(--text-dim); background:none; border:none; margin-bottom:22px; padding:0;
+  }
+  .back-btn:hover{color:var(--text);}
+  .reader-cover{height:190px; border-radius:16px; display:flex; align-items:center; justify-content:center; margin-bottom:24px;}
+  .reader-cover .mark{font-size:64px; opacity:.3;}
+  .reader-title{font-family:var(--font-display); font-size:clamp(26px,5vw,38px); font-weight:700; line-height:1.15; margin:0 0 14px;}
+  .reader-meta{display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-family:var(--font-mono); font-size:12px; color:var(--text-faint); margin-bottom:18px;}
+  .reader-tags{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:26px;}
+  .reader-actions{display:flex; gap:10px; margin-bottom:8px;}
+  .act-btn{
+    display:flex; align-items:center; gap:7px; font-size:13px; font-weight:600;
+    padding:9px 15px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text);
+  }
+  .act-btn.saved{color:var(--accent); border-color:var(--accent);}
+  .reader-body{font-size:16.5px; line-height:1.8; color:var(--text);}
+  .reader-body p{margin:0 0 20px;}
+  .reader-body p:first-of-type::first-letter{
+    font-family:var(--font-display); font-size:52px; font-weight:700; float:left; line-height:0.8;
+    margin:8px 8px 0 0; color:var(--accent);
+  }
+  .premium-block{
+    margin:30px 0; padding:22px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border);
+  }
+  .premium-block .p-eyebrow{font-family:var(--font-mono); font-size:11px; letter-spacing:1.5px; color:var(--accent); text-transform:uppercase;}
+  .premium-block h4{font-family:var(--font-display); font-size:18px; margin:8px 0 6px;}
+  .premium-block p{color:var(--text-dim); font-size:13.5px; margin:0 0 14px;}
+
+  /* ---------------- Bookmarks / empty states ---------------- */
+  .empty-state{text-align:center; padding:70px 20px; color:var(--text-faint);}
+  .empty-state .e-icon{font-size:38px; margin-bottom:14px;}
+  .empty-state h3{font-family:var(--font-display); color:var(--text); font-size:19px; margin:0 0 8px;}
+
+  /* ---------------- Footer ---------------- */
+  footer{border-top:1px solid var(--border); margin-top:50px; padding:40px 0 34px;}
+  .foot-grid{display:flex; flex-wrap:wrap; gap:34px; justify-content:space-between;}
+  .foot-brand{max-width:280px;}
+  .foot-brand .brand{margin-bottom:10px;}
+  .foot-brand p{color:var(--text-dim); font-size:13px; line-height:1.6;}
+  .foot-col h5{font-family:var(--font-mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-faint); margin:0 0 12px;}
+  .foot-col a{display:block; font-size:13.5px; color:var(--text-dim); margin-bottom:9px;}
+  .foot-col a:hover{color:var(--text);}
+  .foot-bottom{margin-top:34px; padding-top:20px; border-top:1px solid var(--border); font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span>Curio</div>
+    <div class="nav-links">
+      <a href="#" data-nav="home" class="active">Home</a>
+      <a href="#" data-nav="trending">Trending</a>
+      <a href="#" data-nav="bookmarks">Bookmarks</a>
+      <a href="#" data-nav="premium">Curio+</a>
+    </div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <span>&#128269;</span>
+        <input id="searchInput" type="text" placeholder="Search ideas, topics, questions…">
+      </div>
+    </div>
+    <button class="icon-btn" id="bookmarkNavBtn" aria-label="Bookmarks">&#128278;<span class="bookmark-count hidden" id="bmCount">0</span></button>
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">&#9789;</button>
+    <button class="cta-btn" id="premiumNavBtn">Curio+</button>
+  </div>
+  <div class="spectrum" id="spectrum"></div>
+</div>
+
+<main id="app" class="wrap"></main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="brand"><span class="dot"></span>Curio</div>
+        <p>A knowledge platform for the endlessly curious — clear, well-researched explainers across science, psychology, history, AI, philosophy, and more.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Explore</h5>
+        <a href="#">Categories</a>
+        <a href="#">Trending</a>
+        <a href="#">Newsletter</a>
+      </div>
+      <div class="foot-col">
+        <h5>Curio+</h5>
+        <a href="#">Membership</a>
+        <a href="#">Ad-free reading</a>
+        <a href="#">Mobile app (coming soon)</a>
+      </div>
+      <div class="foot-col">
+        <h5>Company</h5>
+        <a href="#">About</a>
+        <a href="#">Write for Curio</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> Curio. All explanations, none of the jargon.</span>
+      <span>Some links on Curio are affiliate links that support free content.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ DATA ============ */
+const CATEGORIES = [
+  {id:'psychology', label:'Psychology', emoji:'🧠', color:'#8B5CF6'},
+  {id:'science', label:'Science', emoji:'🔬', color:'#14B8A6'},
+  {id:'history', label:'History', emoji:'🏛️', color:'#D4A017'},
+  {id:'ai', label:'AI', emoji:'🤖', color:'#06B6D4'},
+  {id:'mysteries', label:'Mysteries', emoji:'🔎', color:'#DB2763'},
+  {id:'philosophy', label:'Philosophy', emoji:'💭', color:'#6366F1'},
+  {id:'technology', label:'Technology', emoji:'⚙️', color:'#F97316'},
+  {id:'entertainment', label:'Entertainment', emoji:'🎬', color:'#EC4899'},
+  {id:'gaming', label:'Gaming', emoji:'🎮', color:'#84CC16'},
+];
+const catById = id => CATEGORIES.find(c=>c.id===id);
+
+const ARTICLES = [
+  {id:1, cat:'psychology', title:"Why Your Brain Rewrites Memories Every Time You Remember Them", excerpt:"Every time you recall something, your brain doesn't play back a recording — it reconstructs the memory, and quietly edits it in the process.", tags:['memory','neuroscience','cognition'], read:6, trending:true,
+   body:["Human memory doesn't work like a video file that gets replayed on demand. Each time a memory is recalled, the brain reactivates and reassembles it from scattered fragments, then stores it again — a process researchers call reconsolidation. That re-storage step is where things can quietly shift.",
+     "This is why eyewitness testimony is so unreliable, and why two siblings can argue for years about how a childhood event actually happened. Neither is necessarily lying; both are reporting an honestly remembered version that has been reshaped by everything that happened since, including how the memory was discussed afterward.",
+     "The upside is that this same flexibility is what allows therapy techniques to help people process trauma — by recalling a difficult memory in a safer context, its emotional charge can genuinely change. Memory, it turns out, is less like a filing cabinet and more like a story that gets quietly rewritten with each telling."]},
+  {id:2, cat:'science', title:"The Physics Hiding Inside a Cup of Coffee", excerpt:"From convection currents to the perfect crema, your morning coffee is a live demonstration of fluid dynamics and thermodynamics.", tags:['physics','everyday science'], read:5,
+   body:["When hot coffee sits in a cup, it doesn't cool evenly — it cools through convection, with warmer, less dense liquid rising at the center and cooler liquid sinking near the edges, creating a slow, invisible circulation loop that you can sometimes see in the steam patterns above the cup.",
+     "The crema on an espresso shot is a genuine feat of physics: pressurized hot water forces gas out of dissolved compounds in the coffee, creating a stable foam of tiny bubbles. Its thickness is a real-time readout of how fresh the beans are and how correctly the shot was pulled.",
+     "Even the sound of pouring coffee changes pitch as the cup fills, a phenomenon tied to the resonant frequency of the air column shrinking above the rising liquid — the same basic acoustic principle behind filling a bathtub or blowing across a bottle."]},
+  {id:3, cat:'history', title:"The Library That Accidentally Saved Civilization", excerpt:"A network of scholars, translators, and copyists across the ancient and medieval world quietly preserved knowledge that would otherwise have vanished entirely.", tags:['ancient history','knowledge'], read:7,
+   body:["Long before the printing press, the survival of a text depended entirely on someone bothering to copy it by hand before the original decayed, burned, or was lost. Great libraries in cities like Alexandria and Baghdad became bottlenecks through which enormous amounts of human knowledge either passed safely into the future — or didn't.",
+     "The House of Wisdom in ninth-century Baghdad employed scholars to translate Greek, Persian, and Indian texts into Arabic, often adding their own commentary and corrections. Centuries later, many of those Arabic translations were the only surviving route by which European scholars rediscovered works of Greek mathematics and philosophy.",
+     "It's a reminder that the survival of ideas has always been fragile and somewhat accidental — dependent on which copies happened to be made, which libraries happened to avoid fire or conquest, and which translators happened to think a text was worth the effort."]},
+  {id:4, cat:'ai', title:"How Large Language Models Actually 'Think' — And Where That Breaks Down", excerpt:"AI models like Claude don't reason the way humans do — they predict likely next steps based on patterns learned from enormous amounts of text.", tags:['artificial intelligence','machine learning'], read:8, trending:true,
+   body:["A large language model is, at its core, a system trained to predict what text is likely to come next, given everything that came before it. Through that deceptively simple task, repeated across enormous datasets, the model ends up encoding an internal representation of grammar, facts, reasoning patterns, and even style.",
+     "This is different from how humans reason. A person can form a new belief from a single striking observation; a language model's 'knowledge' is a statistical residue of patterns across huge amounts of training text, which is part of why it can sound confident while still getting specific facts wrong.",
+     "Understanding this gap matters for how people use these tools. They're remarkably good at synthesizing, explaining, and drafting — tasks that reward pattern completion — and weaker at anything requiring genuine real-time verification, which is why careful users still check important facts independently."]},
+  {id:5, cat:'mysteries', title:"The Radio Signal Nobody Has Ever Explained", excerpt:"In 1977, a telescope recorded a burst of radio energy so strong the astronomer who found it wrote 'Wow!' next to the printout. It's never repeated.", tags:['space','unsolved'], read:5,
+   body:["On August 15, 1977, Ohio State University's Big Ear radio telescope recorded a 72-second burst of radio energy far stronger than the background noise of space, in a narrow band close to the frequency at which hydrogen naturally emits radiation — a frequency long theorized as a logical channel for interstellar communication.",
+     "Astronomer Jerry Ehman circled the anomaly on the computer printout and wrote 'Wow!' in the margin, giving the event its enduring name. Despite extensive searching in the decades since, including repeated attempts to point instruments at the same patch of sky, nothing resembling it has ever been detected again.",
+     "Proposed explanations range from a passing comet's hydrogen cloud to a reflected terrestrial signal to, more speculatively, an extraterrestrial transmission. None fully account for every detail, which is exactly why the Wow! signal remains one of the most cited unresolved anomalies in radio astronomy."]},
+  {id:6, cat:'philosophy', title:"The Ship of Theseus Problem Isn't Just Philosophy — It's Your Life", excerpt:"If you replace every plank of a ship one at a time, is it still the same ship? The same puzzle applies to your body, your memories, and your sense of self.", tags:['identity','classic philosophy'], read:6,
+   body:["The ancient thought experiment asks: if a ship has every one of its planks gradually replaced over time, is the fully-restored ship still the 'same' ship it was at the start? There's no obviously correct answer, which is exactly what makes it useful — it exposes a hidden assumption that identity is a simple, stable fact rather than a matter of definition.",
+     "The puzzle isn't just abstract. Nearly all the cells in a human body are replaced on a rolling cycle over the course of years, and personal beliefs, memories, and even personality shift substantially over a lifetime. In a real sense, the person you were at seven years old shares almost no physical material with the person reading this now.",
+     "Philosophers generally resolve this by locating identity not in the material itself but in continuity — a thread of gradual change, memory, and psychological connection linking each version of a person to the next, the same way a river keeps its name even as none of its water stays the same."]},
+  {id:7, cat:'technology', title:"Why Batteries Improve So Much Slower Than Chips", excerpt:"Computer chips have followed Moore's Law for decades, doubling in power on a predictable schedule. Batteries have never had their own version of that curve — here's why.", tags:['engineering','energy'], read:6,
+   body:["Computer chips improve by shrinking transistors, a change that mostly involves manufacturing precision rather than new chemistry. Batteries, by contrast, are fundamentally limited by chemistry: how much energy a given set of atoms can store and safely release, which is a much harder constraint to engineer around.",
+     "Lithium-ion batteries, the current standard, improve at a much slower and steadier pace — typically a few percent in energy density per year — because meaningful gains require entirely new electrode materials or chemistries, each of which has to be proven safe across thousands of charge cycles before it reaches a real product.",
+     "This mismatch is why phones and laptops have gained enormous processing power over the past two decades while battery life has improved far more modestly. Much of the 'progress' consumers feel in battery life actually comes from chips getting more energy-efficient, not batteries getting dramatically better."]},
+  {id:8, cat:'entertainment', title:"Why Sad Songs Feel Good: The Psychology of Music and Emotion", excerpt:"Melancholy music is one of the most popular genres on Earth — and researchers have a solid explanation for why listeners seek out sadness on purpose.", tags:['music','psychology'], read:5,
+   body:["Sad music reliably ranks among listeners' favorite emotional experiences, which seems contradictory until you separate the music's sadness from the listener's own. Because the sadness in a song is aesthetic and safely distanced from real personal loss, it can be enjoyed as a rich emotional experience without the real cost of an actual crisis.",
+     "Research on this 'paradox of sad music' points to several overlapping effects: sad songs can trigger the release of prolactin, a hormone associated with comfort and grief processing, and they often provide a socially acceptable outlet for emotions that are harder to express directly in daily life.",
+     "There's also a connection effect — melancholy music can make listeners feel understood, as though the artist has put words and structure to a private feeling. That sense of being accompanied in an emotion, rather than alone with it, is part of why sad songs so often become comfort listening rather than something to avoid."]},
+  {id:9, cat:'gaming', title:"The Hidden Economics Inside Video Game Loot Boxes", excerpt:"Loot boxes borrow more from casino design and behavioral economics than most players realize — and regulators have started to notice.", tags:['game design','economics'], read:6,
+   body:["A loot box sells players a randomized reward for real or in-game currency, deliberately withholding exactly what they'll receive. That structure mirrors the variable-ratio reward schedule long studied in behavioral psychology — the same reinforcement pattern that makes slot machines so effective at sustaining repeated play.",
+     "Game studios tune drop rates carefully, often publishing them only under regulatory pressure, because the perceived odds of a rare item shape spending far more than the actual odds do. A player who believes a rare skin is 'just one box away' will often keep purchasing well past what the true probability would justify.",
+     "Several countries have moved to regulate loot boxes as a form of gambling, particularly for games marketed to minors, while others have required publishers to disclose drop rates. The debate continues, but the underlying economics — engineered uncertainty as a monetization tool — is no longer seriously disputed."]},
+  {id:10, cat:'science', title:"What Actually Happens Inside a Black Hole's Event Horizon", excerpt:"Nothing that crosses a black hole's event horizon can come back — but what happens after that point is where physics runs out of confident answers.", tags:['astrophysics','space'], read:7, trending:true,
+   body:["The event horizon of a black hole isn't a physical surface but a boundary in spacetime: the point past which the escape velocity exceeds the speed of light, making return physically impossible under current physics. Crossing it wouldn't necessarily feel dramatic for a large enough black hole — you could pass the boundary without a local, in-the-moment sign that anything had changed.",
+     "What happens after that is where general relativity and quantum mechanics stop agreeing. Relativity predicts a singularity at the center — a point of theoretically infinite density where the equations break down entirely — while quantum theory suggests something must prevent an actual infinity from forming, though no confirmed theory yet describes what that something is.",
+     "This unresolved tension, sometimes called the black hole information paradox, is one of the most active problems in modern physics, because it sits directly at the fault line between our two most successful — and still incompatible — theories of how the universe works."]},
+  {id:11, cat:'ai', title:"The Turing Test Is Broken. What Comes Next?", excerpt:"For 70 years, fooling a human in conversation was the benchmark for machine intelligence. Modern AI has made that test almost meaningless — so what should replace it?", tags:['artificial intelligence','history of computing'], read:6,
+   body:["Alan Turing proposed his famous test in 1950 as a practical stand-in for an impossible question — can machines think? — by asking something answerable instead: can a machine's conversation be mistaken for a human's? For decades, that bar seemed safely far off.",
+     "Modern conversational AI can now pass casual versions of the Turing test fairly routinely, which has mostly revealed that fooling a human in short conversation was never as reliable a marker of general intelligence as originally assumed. Convincing dialogue turns out to be achievable without anything resembling human understanding underneath it.",
+     "Researchers have since proposed a range of replacements — tests of reasoning under novel conditions, tool use, long-horizon planning, or the ability to recognize the limits of one's own knowledge — precisely because sounding human and reasoning well have turned out to be far more separable than Turing's original framing assumed."]},
+  {id:12, cat:'mysteries', title:"Why the Bermuda Triangle Myth Refuses to Die", excerpt:"Statistically, the Bermuda Triangle doesn't lose more ships or planes than any other heavily trafficked stretch of ocean. So why has the legend lasted 70 years?", tags:['unsolved','maritime'], read:5,
+   body:["The Bermuda Triangle's reputation traces largely to a handful of dramatized magazine articles and books in the 1950s through 1970s, which strung together unrelated disappearances — some occurring far outside the actual triangle — into a single, ominous pattern.",
+     "Insurance industry data and maritime safety records show no statistically unusual loss rate for the region once traffic volume is accounted for; it's simply one of the busiest shipping and flight corridors in the world, which guarantees a steady baseline of accidents, storms, and mechanical failures.",
+     "The legend persists anyway because it satisfies a very human preference for pattern over coincidence. A cluster of ordinary maritime accidents is far less satisfying as a story than a mysterious force — and the Bermuda Triangle has had seventy years of retelling to make the mysterious version stick."]},
+];
+
+/* ============ STATE (in-memory only — no localStorage in artifacts) ============ */
+let state = {
+  view: 'home',        // home | article | bookmarks
+  activeCat: 'all',
+  query: '',
+  currentArticleId: null,
+  bookmarks: new Set(),
+};
+
+const app = document.getElementById('app');
+
+/* ============ HELPERS ============ */
+function coverStyle(color){
+  return `background:
+    radial-gradient(circle at 30% 20%, color-mix(in srgb, ${color} 55%, transparent), transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, ${color} 30%, var(--surface)), var(--surface-2));`;
+}
+function related(article){
+  return ARTICLES.filter(a => a.id!==article.id && (a.cat===article.cat || a.tags.some(t=>article.tags.includes(t))))
+    .slice(0,3);
+}
+function filteredArticles(){
+  let list = ARTICLES.slice();
+  if(state.activeCat !== 'all') list = list.filter(a=>a.cat===state.activeCat);
+  if(state.query.trim()){
+    const q = state.query.toLowerCase();
+    list = list.filter(a => a.title.toLowerCase().includes(q) || a.excerpt.toLowerCase().includes(q) || a.tags.some(t=>t.toLowerCase().includes(q)));
+  }
+  return list;
+}
+
+/* ============ RENDER: SPECTRUM ============ */
+function renderSpectrum(){
+  const el = document.getElementById('spectrum');
+  el.innerHTML = '';
+  const allChip = document.createElement('button');
+  allChip.className = 'chip' + (state.activeCat==='all' ? ' active' : '');
+  allChip.innerHTML = `<span class="sw" style="background:var(--accent)"></span>All Topics`;
+  allChip.onclick = ()=>{ state.activeCat='all'; state.view='home'; renderAll(); };
+  el.appendChild(allChip);
+  CATEGORIES.forEach(c=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (state.activeCat===c.id ? ' active' : '');
+    chip.innerHTML = `<span class="sw" style="background:${c.color}"></span>${c.emoji} ${c.label}`;
+    chip.onclick = ()=>{ state.activeCat=c.id; state.view='home'; renderAll(); };
+    el.appendChild(chip);
+  });
+}
+
+/* ============ RENDER: CARD ============ */
+function articleCard(a){
+  const c = catById(a.cat);
+  const saved = state.bookmarks.has(a.id);
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.innerHTML = `
+    <div class="cover" style="${coverStyle(c.color)}"><span class="mark">${c.emoji}</span></div>
+    <div class="card-body">
+      <div class="card-cat" style="color:${c.color}"><span class="sw" style="background:${c.color}"></span>${c.label}</div>
+      <div class="card-title">${a.title}</div>
+      <div class="card-excerpt">${a.excerpt}</div>
+      <div class="card-foot">
+        <div class="tags-mini">${a.tags.slice(0,2).map(t=>`<span class="tag-mini">#${t}</span>`).join('')}</div>
+        <button class="bm-btn ${saved?'saved':''}" data-bm="${a.id}" aria-label="Bookmark">${saved?'&#9733;':'&#9734;'}</button>
+      </div>
+    </div>`;
+  div.querySelector('.card-title').addEventListener('click', ()=> openArticle(a.id));
+  div.querySelector('.card-excerpt').addEventListener('click', ()=> openArticle(a.id));
+  div.querySelector('.cover').addEventListener('click', ()=> openArticle(a.id));
+  div.querySelector('[data-bm]').addEventListener('click', (e)=>{ e.stopPropagation(); toggleBookmark(a.id); });
+  return div;
+}
+
+function toggleBookmark(id){
+  if(state.bookmarks.has(id)) state.bookmarks.delete(id); else state.bookmarks.add(id);
+  renderAll();
+}
+
+/* ============ VIEW: HOME ============ */
+function viewHome(){
+  const list = filteredArticles();
+  const featured = ARTICLES.find(a=>a.trending) || ARTICLES[0];
+  const trending = ARTICLES.filter(a=>a.trending);
+  const fc = catById(featured.cat);
+
+  const section = document.createElement('div');
+
+  if(state.activeCat==='all' && !state.query){
+    section.innerHTML += `
+    <div class="hero">
+      <div class="hero-card">
+        <div class="hero-cover" style="${coverStyle(fc.color)}"><span class="mark">${fc.emoji}</span></div>
+        <div class="hero-copy">
+          <div class="eyebrow"><span>${fc.emoji}</span> Today's Curiosity · ${fc.label}</div>
+          <h1 class="hero-title">${featured.title}</h1>
+          <p class="hero-excerpt">${featured.excerpt}</p>
+          <div class="meta-row"><span>${featured.read} min read</span><span>·</span><span>${featured.tags.map(t=>'#'+t).join(' ')}</span></div>
+          <button class="read-btn" id="heroReadBtn">Read the full story</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head"><div class="section-title">Trending now</div><div class="section-sub">Updated hourly</div></div>
+    <div class="rail" id="trendRail"></div>`;
+  }
+
+  section.innerHTML += `
+    <div class="section-head">
+      <div class="section-title">${state.query ? `Results for "${state.query}"` : (state.activeCat==='all' ? 'Latest explainers' : catById(state.activeCat).label)}</div>
+      <div class="section-sub">${list.length} article${list.length===1?'':'s'}</div>
+    </div>
+    <div class="feed-grid" id="feedGrid"></div>`;
+
+  app.innerHTML = '';
+  app.appendChild(section);
+
+  if(state.activeCat==='all' && !state.query){
+    document.getElementById('heroReadBtn').addEventListener('click', ()=>openArticle(featured.id));
+    const rail = document.getElementById('trendRail');
+    trending.forEach((a,i)=>{
+      const c = catById(a.cat);
+      const card = document.createElement('div');
+      card.className = 'trend-card';
+      card.innerHTML = `<div class="trend-num">0${i+1}</div><div class="trend-title">${a.title}</div><div class="trend-meta" style="color:${c.color}">${c.emoji} ${c.label} · ${a.read} min</div>`;
+      card.addEventListener('click', ()=>openArticle(a.id));
+      rail.appendChild(card);
+    });
+  }
+
+  const grid = document.getElementById('feedGrid');
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="e-icon">🔍</div><h3>No matches found</h3><p>Try a different search term or category.</p></div>`;
+  } else {
+    list.forEach((a,i)=>{
+      grid.appendChild(articleCard(a));
+      if((i+1)%6===0){
+        const promo = document.createElement('div');
+        promo.className = 'promo-card';
+        promo.innerHTML = `<div><div class="p-label">Sponsored</div><div class="p-title">Your ad could live here</div></div><div class="ad-box">Ad space · 220×70</div>`;
+        grid.appendChild(promo);
+      }
+    });
+  }
+}
+
+/* ============ VIEW: ARTICLE ============ */
+function openArticle(id){
+  state.currentArticleId = id;
+  state.view = 'article';
+  renderAll();
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+function viewArticle(){
+  const a = ARTICLES.find(x=>x.id===state.currentArticleId);
+  const c = catById(a.cat);
+  const saved = state.bookmarks.has(a.id);
+  const rel = related(a);
+
+  const el = document.createElement('div');
+  el.className = 'reader';
+  el.innerHTML = `
+    <button class="back-btn" id="backBtn">&#8592; Back to feed</button>
+    <div class="reader-cover" style="${coverStyle(c.color)}"><span class="mark">${c.emoji}</span></div>
+    <div class="eyebrow" style="color:${c.color}">${c.emoji} ${c.label}</div>
+    <h1 class="reader-title">${a.title}</h1>
+    <div class="reader-meta"><span>${a.read} min read</span><span>·</span><span>Curio Editorial</span></div>
+    <div class="reader-tags">${a.tags.map(t=>`<span class="tag-mini">#${t}</span>`).join('')}</div>
+    <div class="reader-actions">
+      <button class="act-btn ${saved?'saved':''}" id="readerBmBtn">${saved?'★ Saved':'☆ Save'}</button>
+      <button class="act-btn" id="readerShareBtn">↗ Share</button>
+    </div>
+    <div class="reader-body">${a.body.map(p=>`<p>${p}</p>`).join('')}</div>
+
+    <div class="premium-block">
+      <div class="p-eyebrow">Curio+</div>
+      <h4>Enjoying this explainer?</h4>
+      <p>Curio+ members get an ad-free reading experience, deep-dive long reads, and early access to the mobile app.</p>
+      <button class="cta-btn">Try Curio+ free</button>
+    </div>
+
+    <div class="section-head"><div class="section-title">Related reads</div></div>
+    <div class="feed-grid" id="relatedGrid"></div>
+  `;
+  app.innerHTML = '';
+  app.appendChild(el);
+
+  document.getElementById('backBtn').addEventListener('click', ()=>{ state.view='home'; renderAll(); });
+  document.getElementById('readerBmBtn').addEventListener('click', ()=>{ toggleBookmark(a.id); });
+  document.getElementById('readerShareBtn').addEventListener('click', (e)=>{
+    e.target.textContent = '✓ Link copied';
+    setTimeout(()=>{ e.target.textContent='↗ Share'; }, 1500);
+  });
+  const relGrid = document.getElementById('relatedGrid');
+  if(rel.length===0){
+    relGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="e-icon">📚</div><h3>More coming soon</h3></div>`;
+  } else {
+    rel.forEach(r=> relGrid.appendChild(articleCard(r)));
+  }
+}
+
+/* ============ VIEW: BOOKMARKS ============ */
+function viewBookmarks(){
+  const list = ARTICLES.filter(a=>state.bookmarks.has(a.id));
+  const el = document.createElement('div');
+  el.innerHTML = `
+    <div class="section-head"><div class="section-title">Your bookmarks</div><div class="section-sub">${list.length} saved</div></div>
+    <div class="feed-grid" id="bmGrid"></div>`;
+  app.innerHTML = '';
+  app.appendChild(el);
+  const grid = document.getElementById('bmGrid');
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="e-icon">🔖</div><h3>Nothing saved yet</h3><p>Tap the star on any article to keep it here for later.</p></div>`;
+  } else {
+    list.forEach(a=> grid.appendChild(articleCard(a)));
+  }
+}
+
+/* ============ MASTER RENDER ============ */
+function renderAll(){
+  renderSpectrum();
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active', a.dataset.nav===state.view || (a.dataset.nav==='home' && state.view==='article')));
+  const bmCount = document.getElementById('bmCount');
+  bmCount.textContent = state.bookmarks.size;
+  bmCount.classList.toggle('hidden', state.bookmarks.size===0);
+
+  if(state.view==='article') viewArticle();
+  else if(state.view==='bookmarks') viewBookmarks();
+  else viewHome();
+}
+
+/* ============ NAV / SEARCH / THEME ============ */
+document.querySelectorAll('.nav-links a').forEach(a=>{
+  a.addEventListener('click', (e)=>{
+    e.preventDefault();
+    const nav = a.dataset.nav;
+    if(nav==='premium'){ state.view='home'; renderAll(); return; }
+    state.view = nav; state.activeCat='all'; state.query=''; document.getElementById('searchInput').value='';
+    renderAll();
+  });
+});
+document.getElementById('bookmarkNavBtn').addEventListener('click', ()=>{ state.view='bookmarks'; renderAll(); });
+document.getElementById('premiumNavBtn').addEventListener('click', ()=>{ state.view='home'; renderAll(); });
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  state.query = e.target.value; state.view='home'; renderAll();
+  document.getElementById('searchInput').focus();
+  document.getElementById('searchInput').value = state.query;
+});
+document.getElementById('themeToggle').addEventListener('click', ()=>{
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('themeToggle').innerHTML = next==='dark' ? '&#9789;' : '&#9728;';
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+renderAll();
+</script>
+</body>
+</html>
